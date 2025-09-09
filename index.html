@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เมนูอาหาร Woo Express</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9; }
+  h1 { text-align: center; }
+  .menu-item, .cart-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; background: #fff; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; }
+  .menu-item img, .cart-item img { width: 80px; height: 80px; object-fit: cover; margin-right: 10px; border-radius: 8px; }
+  .menu-info { flex: 1; }
+  button { margin: 2px; padding: 5px 10px; border-radius: 5px; border: none; background-color: #28a745; color: #fff; cursor: pointer; }
+  button:hover { background-color: #218838; }
+  #cart { margin-top: 20px; }
+  #qrcode { margin-top: 10px; text-align: center; }
+  @media(max-width:600px){
+    .menu-item, .cart-item { flex-direction: column; align-items: flex-start; }
+    .menu-item img, .cart-item img { margin-bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>เมนูอาหาร Woo Express</h1>
+
+<div class="menu-item">
+  <div class="menu-info">
+    <img src="https://via.placeholder.com/80" alt="Pad Thai">
+    <h3>กะเพราไก่สับ</h3>
+    <p>ราคา 60 บาท</p>
+  </div>
+  <button onclick="addToCart('กะเพราไก่สับ', 60)">เพิ่ม</button>
+</div>
+
+<div class="menu-item">
+  <div class="menu-info">
+    <img src="https://via.placeholder.com/80" alt="Green Curry">
+    <h3>กะเพราหมูสับ</h3>
+    <p>ราคา 70 บาท</p>
+  </div>
+  <button onclick="addToCart('กะเพราหมูสับ', 70)">เพิ่ม</button>
+</div>
+
+<div id="cart">
+  <h2>ตะกร้า</h2>
+  <div id="cart-items"></div>
+  <p id="total"></p>
+  <div id="qrcode"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+    let item = cart.find(i => i.name === name);
+    if(item) item.qty += 1;
+    else cart.push({name, price, qty:1});
+    updateCart();
+}
+
+function removeFromCart(name) {
+    cart = cart.filter(i => i.name !== name);
+    updateCart();
+}
+
+function changeQty(name, delta) {
+    let item = cart.find(i => i.name === name);
+    if(item){
+        item.qty += delta;
+        if(item.qty <= 0) removeFromCart(name);
+    }
+    updateCart();
+}
+
+function updateCart() {
+    const cartDiv = document.getElementById('cart-items');
+    const totalElem = document.getElementById('total');
+    cartDiv.innerHTML = '';
+    let total = 0;
+    cart.forEach(item=>{
+        total += item.price * item.qty;
+        cartDiv.innerHTML += `
+        <div class="cart-item">
+            <span>${item.name} x ${item.qty} = ${item.price * item.qty} บาท</span>
+            <span>
+                <button onclick="changeQty('${item.name}',1)">+</button>
+                <button onclick="changeQty('${item.name}',-1)">-</button>
+                <button onclick="removeFromCart('${item.name}')">ลบ</button>
+            </span>
+        </div>`;
+    });
+    totalElem.innerText = `รวมทั้งหมด: ${total} บาท`;
+    generateQR(total);
+}
+
+function generateQR(amount){
+    const qrcodeDiv = document.getElementById('qrcode');
+    qrcodeDiv.innerHTML = '';
+    if(amount > 0){
+        // 0826253665
+        const promptPayURL = `https://promptpay.io/0123456789/${amount}`;
+        new QRCode(qrcodeDiv, {
+            text: promptPayURL,
+            width: 180,
+            height: 180
+        });
+    }
+}
+</script>
+
+</body>
+</html>
